@@ -283,6 +283,237 @@
     .log-line.info  { color: #44aaff; }
     .log-line.ok    { color: #55ff55; }
 
+    /* ══ SCREENS (shared) ══ */
+    .mc-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(0,0,0,0.82);
+      padding: 0 0 24px;
+      overflow-y: auto;
+    }
+    .mc-screen.visible { display: flex; }
+
+    .screen-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 16px 16px 10px;
+      border-bottom: 2px solid #333;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 2;
+    }
+    .screen-title {
+      flex: 1;
+      text-align: center;
+      font-size: clamp(16px,5vw,22px);
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 #333;
+    }
+    .btn-back {
+      background: none;
+      border: 2px solid #666;
+      color: #ccc;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .btn-back:active { background: #333; }
+
+    /* ══ WORLD SELECT ══ */
+    .world-list {
+      width: 100%;
+      max-width: 420px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .world-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .world-card:active { background: rgba(255,255,255,0.14); }
+    .world-card.selected { border-color: #fff; background: rgba(255,255,255,0.12); }
+
+    .world-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+    .world-info { flex: 1; min-width: 0; }
+    .world-name {
+      font-size: clamp(14px,4vw,17px);
+      font-weight: bold;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .world-meta {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    .world-actions {
+      width: 100%;
+      max-width: 420px;
+      padding: 16px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ══ NEW WORLD MODAL ══ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.visible { display: flex; }
+    .modal-box {
+      background: #2a2a2a;
+      border: 2px solid #555;
+      border-radius: 4px;
+      padding: 24px 20px;
+      width: 88%;
+      max-width: 360px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 16px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .mc-input {
+      width: 100%;
+      background: #111;
+      border: 2px solid #555;
+      border-radius: 2px;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      padding: 10px 12px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .mc-input:focus { border-color: #aaa; }
+    .mc-input::placeholder { color: #555; }
+    .modal-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .modal-row .mc-btn { flex: 1; max-width: none; height: 44px; font-size: 14px; }
+
+    /* ══ SETTINGS ══ */
+    .settings-list {
+      width: 100%;
+      max-width: 420px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .settings-section {
+      font-size: 11px;
+      color: #666;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 14px 0 4px;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #333;
+      border-radius: 2px;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+    .settings-label {
+      color: #ddd;
+      font-size: clamp(12px,3.5vw,15px);
+      flex: 1;
+    }
+    .settings-label small { display:block; color:#666; font-size:10px; margin-top:2px; }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #444;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #aaa;
+      top: 3px;
+      left: 3px;
+      transition: transform .2s;
+      border-radius: 1px;
+    }
+    .toggle input:checked + .toggle-slider { background: #5a9e35; }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); background: #fff; }
+
+    /* Slider */
+    .settings-slider {
+      -webkit-appearance: none;
+      width: 120px;
+      height: 6px;
+      background: #444;
+      border-radius: 1px;
+      outline: none;
+    }
+    .settings-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #808080;
+      border-radius: 1px;
+      cursor: pointer;
+    }
+    .settings-val { color:#aaa; font-size:12px; min-width:28px; text-align:right; }
+
     /* ══ TOAST ══ */
     #toast {
       position: fixed;
@@ -346,6 +577,149 @@
       <button class="mc-btn" onclick="menuAction('multiplayer')">☁ Multiplayer</button>
     </div>
     <button class="mc-btn" onclick="menuAction('exit')">✕ Exit</button>
+  </div>
+</div>
+
+<!-- WORLD SELECT SCREEN -->
+<div id="screen-play" class="mc-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="closeScreen('play')">◀ Back</button>
+    <div class="screen-title">Select World</div>
+    <div style="width:60px"></div>
+  </div>
+
+  <div class="world-list" id="world-list">
+    <!-- populated by JS -->
+  </div>
+
+  <div class="world-actions">
+    <button class="mc-btn" onclick="openNewWorldModal()">+ Create New World</button>
+    <button class="mc-btn" id="btn-enter-world" style="opacity:.5" disabled onclick="enterWorld()">▶ Play Selected</button>
+    <button class="mc-btn" id="btn-delete-world" style="opacity:.5;font-size:12px" disabled onclick="deleteWorld()">🗑 Delete World</button>
+  </div>
+</div>
+
+<!-- SETTINGS SCREEN -->
+<div id="screen-settings" class="mc-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="closeScreen('settings')">◀ Back</button>
+    <div class="screen-title">Settings</div>
+    <div style="width:60px"></div>
+  </div>
+
+  <div class="settings-list">
+    <div class="settings-section">Video</div>
+
+    <div class="settings-row">
+      <div class="settings-label">Render Distance
+        <small>How far the world renders</small>
+      </div>
+      <input type="range" class="settings-slider" min="2" max="16" value="8"
+        oninput="updateSetting('renderDist',this.value);document.getElementById('val-rd').textContent=this.value">
+      <span class="settings-val" id="val-rd">8</span>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">FPS Limit
+        <small>Frame rate cap</small>
+      </div>
+      <input type="range" class="settings-slider" min="20" max="60" step="10" value="60"
+        oninput="updateSetting('fpsLimit',this.value);document.getElementById('val-fps').textContent=this.value">
+      <span class="settings-val" id="val-fps">60</span>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Fancy Graphics
+        <small>Smooth lighting & shadows</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked onchange="updateSetting('fancyGraphics',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Smooth Lighting</div>
+      <label class="toggle">
+        <input type="checkbox" checked onchange="updateSetting('smoothLight',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-section">Audio</div>
+
+    <div class="settings-row">
+      <div class="settings-label">Music Volume</div>
+      <input type="range" class="settings-slider" min="0" max="100" value="70"
+        oninput="updateSetting('musicVol',this.value);document.getElementById('val-mv').textContent=this.value+'%'">
+      <span class="settings-val" id="val-mv">70%</span>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Sound Effects</div>
+      <input type="range" class="settings-slider" min="0" max="100" value="100"
+        oninput="updateSetting('sfxVol',this.value);document.getElementById('val-sfx').textContent=this.value+'%'">
+      <span class="settings-val" id="val-sfx">100%</span>
+    </div>
+
+    <div class="settings-section">Controls</div>
+
+    <div class="settings-row">
+      <div class="settings-label">Touch Sensitivity
+        <small>Camera rotation speed</small>
+      </div>
+      <input type="range" class="settings-slider" min="1" max="10" value="5"
+        oninput="updateSetting('touchSens',this.value);document.getElementById('val-ts').textContent=this.value">
+      <span class="settings-val" id="val-ts">5</span>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Invert Y-Axis</div>
+      <label class="toggle">
+        <input type="checkbox" onchange="updateSetting('invertY',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-section">Game</div>
+
+    <div class="settings-row">
+      <div class="settings-label">Show Coordinates
+        <small>Display XYZ in-game</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" onchange="updateSetting('showCoords',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Auto-Save
+        <small>Save world every 5 min</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" checked onchange="updateSetting('autoSave',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div style="height:16px"></div>
+    <button class="mc-btn" onclick="resetSettings()" style="max-width:420px;width:100%;font-size:13px;">↺ Reset to Default</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- NEW WORLD MODAL -->
+<div id="modal-new-world" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">Create New World</div>
+    <input class="mc-input" id="input-world-name" placeholder="World Name" maxlength="24">
+    <input class="mc-input" id="input-world-seed" placeholder="Seed (optional)" maxlength="20">
+    <div style="font-size:11px;color:#666;margin-bottom:12px">Leave seed blank for random</div>
+    <div class="modal-row">
+      <button class="mc-btn" onclick="closeNewWorldModal()">Cancel</button>
+      <button class="mc-btn" style="background:#3d7a1e" onclick="createWorld()">Create!</button>
+    </div>
   </div>
 </div>
 
@@ -468,7 +842,7 @@ function buildSkyboxTextures() {
     ctx.fill();
   }
 
-  const HORIZON = 300; // px from top
+  const HORIZON = 380; // px from top (lebih banyak sky terlihat)
 
   /* ════ FRONT face ════ */
   function makeFront() {
@@ -601,7 +975,8 @@ function animatePanorama() {
   );
 
   // Slight vertical tilt
-  const pitch = -0.12 + Math.sin(panYaw * 0.3) * 0.04;
+  // Slight upward tilt — lebih banyak langit keliatan
+  const pitch = 0.18 + Math.sin(panYaw * 0.3) * 0.05;
   camera.lookAt(
     Math.sin(panYaw + Math.PI),
     pitch,
@@ -670,11 +1045,19 @@ async function runLoadingSequence() {
 ═══════════════════════════════════════ */
 function menuAction(action) {
   log('Button: ' + action, 'info');
-  if (action === 'play')        showToast('⚒ Coming soon!\nWorld loading not yet implemented.', 2500);
-  else if (action === 'settings')    showToast('⚙ Settings — coming next!', 2000);
-  else if (action === 'multiplayer') showToast('☁ Multiplayer — not available yet.', 2000);
-  else if (action === 'exit')        showToast('Close this tab to exit.', 2000);
-  if (action !== 'play') log(action + ' → stub', 'warn');
+  if (action === 'play') {
+    loadWorlds();
+    renderWorldList();
+    openScreen('play');
+  } else if (action === 'settings') {
+    loadSettings();
+    openScreen('settings');
+  } else if (action === 'multiplayer') {
+    showToast('☁ Multiplayer\nNot available yet.', 2000);
+    log('multiplayer → stub', 'warn');
+  } else if (action === 'exit') {
+    showToast('Close this tab to exit.', 2000);
+  }
 }
 
 /* ═══════════════════════════════════════
@@ -695,6 +1078,179 @@ toastEl.addEventListener('click', () => toastEl.classList.remove('show'));
 ═══════════════════════════════════════ */
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+/* ═══════════════════════════════════════
+   SCREEN NAVIGATION
+═══════════════════════════════════════ */
+function openScreen(name) {
+  document.getElementById('screen-' + name).classList.add('visible');
+  log('Open screen: ' + name, 'info');
+}
+function closeScreen(name) {
+  document.getElementById('screen-' + name).classList.remove('visible');
+  log('Close screen: ' + name, 'info');
+}
+
+/* ═══════════════════════════════════════
+   WORLD SYSTEM
+═══════════════════════════════════════ */
+let worlds = [];
+let selectedWorld = null;
+
+function loadWorlds() {
+  try {
+    worlds = JSON.parse(localStorage.getItem('mc_worlds') || '[]');
+  } catch(e) { worlds = []; }
+}
+
+function saveWorlds() {
+  try { localStorage.setItem('mc_worlds', JSON.stringify(worlds)); } catch(e) {}
+}
+
+function renderWorldList() {
+  const list = document.getElementById('world-list');
+  list.innerHTML = '';
+
+  if (worlds.length === 0) {
+    list.innerHTML = '<div style="color:#555;text-align:center;padding:32px 0;font-size:13px">No worlds yet.<br>Create one to start playing!</div>';
+    setWorldButtons(false);
+    return;
+  }
+
+  worlds.forEach((w, i) => {
+    const icon = makeWorldIcon(w.seed);
+    const card = document.createElement('div');
+    card.className = 'world-card' + (selectedWorld === i ? ' selected' : '');
+    card.innerHTML = `
+      <img class="world-icon" src="${icon}" alt="world">
+      <div class="world-info">
+        <div class="world-name">${escHtml(w.name)}</div>
+        <div class="world-meta">Seed: ${w.seed} &nbsp;·&nbsp; ${w.date}</div>
+      </div>
+    `;
+    card.onclick = () => selectWorld(i);
+    list.appendChild(card);
+  });
+}
+
+function selectWorld(i) {
+  selectedWorld = i;
+  renderWorldList();
+  setWorldButtons(true);
+  log('Selected world: ' + worlds[i].name, 'info');
+}
+
+function setWorldButtons(enabled) {
+  ['btn-enter-world','btn-delete-world'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.disabled = !enabled;
+    btn.style.opacity = enabled ? '1' : '0.5';
+  });
+}
+
+function openNewWorldModal() {
+  document.getElementById('input-world-name').value = '';
+  document.getElementById('input-world-seed').value = '';
+  document.getElementById('modal-new-world').classList.add('visible');
+}
+
+function closeNewWorldModal() {
+  document.getElementById('modal-new-world').classList.remove('visible');
+}
+
+function createWorld() {
+  const name = document.getElementById('input-world-name').value.trim() || 'My World';
+  const seedInput = document.getElementById('input-world-seed').value.trim();
+  const seed = seedInput || Math.floor(Math.random() * 999999999).toString();
+  const date = new Date().toLocaleDateString('id-ID');
+
+  worlds.unshift({ name, seed, date });
+  saveWorlds();
+  closeNewWorldModal();
+  renderWorldList();
+  selectWorld(0);
+  log('Created world: ' + name + ' (seed: ' + seed + ')', 'ok');
+}
+
+function deleteWorld() {
+  if (selectedWorld === null) return;
+  const name = worlds[selectedWorld].name;
+  worlds.splice(selectedWorld, 1);
+  selectedWorld = null;
+  saveWorlds();
+  renderWorldList();
+  setWorldButtons(false);
+  log('Deleted world: ' + name, 'warn');
+}
+
+function enterWorld() {
+  if (selectedWorld === null) return;
+  const w = worlds[selectedWorld];
+  log('Entering world: ' + w.name + ' seed=' + w.seed, 'info');
+  showToast('⚒ Loading "' + w.name + '"...\nWorld renderer coming soon!', 2800);
+}
+
+/* World icon — tiny canvas thumbnail */
+function makeWorldIcon(seed) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 52;
+  const ctx = c.getContext('2d');
+  // Deterministic color from seed
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  const hue = Math.abs(hash % 360);
+  // Grass top
+  ctx.fillStyle = `hsl(${hue},55%,38%)`;
+  ctx.fillRect(0, 0, 52, 24);
+  // Dirt
+  ctx.fillStyle = '#7a5538';
+  ctx.fillRect(0, 24, 52, 28);
+  // Simple noise
+  for (let x = 0; x < 52; x += 8) {
+    for (let y = 0; y < 24; y += 8) {
+      ctx.fillStyle = `hsla(${hue},50%,${30 + ((x+y) % 3)*5}%,0.4)`;
+      ctx.fillRect(x, y, 8, 8);
+    }
+  }
+  return c.toDataURL();
+}
+
+function escHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS SYSTEM
+═══════════════════════════════════════ */
+let settings = {
+  renderDist: 8, fpsLimit: 60, fancyGraphics: true,
+  smoothLight: true, musicVol: 70, sfxVol: 100,
+  touchSens: 5, invertY: false, showCoords: false, autoSave: true
+};
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mc_settings') || '{}');
+    Object.assign(settings, saved);
+  } catch(e) {}
+}
+
+function updateSetting(key, val) {
+  settings[key] = val;
+  try { localStorage.setItem('mc_settings', JSON.stringify(settings)); } catch(e) {}
+  log('Setting: ' + key + ' = ' + val, 'info');
+}
+
+function resetSettings() {
+  settings = {
+    renderDist: 8, fpsLimit: 60, fancyGraphics: true,
+    smoothLight: true, musicVol: 70, sfxVol: 100,
+    touchSens: 5, invertY: false, showCoords: false, autoSave: true
+  };
+  try { localStorage.setItem('mc_settings', JSON.stringify(settings)); } catch(e) {}
+  showToast('Settings reset to default.', 1800);
+  log('Settings reset', 'warn');
+}
 
 /* BOOT */
 window.addEventListener('DOMContentLoaded', () => {
