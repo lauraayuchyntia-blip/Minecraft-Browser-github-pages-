@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Minecraft</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --mc-dirt:    #866044;
+      --mc-grass:   #5a9e35;
+      --mc-stone:   #7d7d7d;
+      --mc-btn:     #808080;
+      --mc-btn-hi:  #a0a0a0;
+      --mc-btn-sh:  #3f3f3f;
+      --mc-text:    #ffffff;
+      --mc-shadow:  #3f3f3f;
+      --mc-yellow:  #ffff00;
+      --mc-bar-bg:  #1a1a1a;
+      --mc-bar-fill:#5aaa5a;
+      --panel-bg:   rgba(0,0,0,0.75);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Courier New', monospace;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Pixel font fallback via CSS ── */
+    @font-face {
+      font-family: 'MinecraftFont';
+      src: local('Courier New');
+    }
+
+    /* ══════════════════════════════════
+       PANORAMA BACKGROUND
+    ══════════════════════════════════ */
+    #panorama {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Gradient sky-to-horizon */
+    #panorama-sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        #1a3a6e 0%,
+        #2a5fa8 35%,
+        #5b9bd5 55%,
+        #c4e0f0 70%,
+        #e8f4fb 80%,
+        #d4c89a 85%,
+        #5a9e35 90%,
+        #3d7a1e 100%
+      );
+    }
+
+    /* Scrolling landscape strip */
+    #panorama-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 400%;
+      height: 55%;
+      animation: panScroll 60s linear infinite;
+      background-image:
+        /* Mountains far */
+        radial-gradient(ellipse 180px 120px at 10% 100%, #3d6b2a 0%, transparent 70%),
+        radial-gradient(ellipse 220px 140px at 25% 100%, #2f5a1f 0%, transparent 70%),
+        radial-gradient(ellipse 160px 100px at 40% 100%, #4a7f33 0%, transparent 70%),
+        radial-gradient(ellipse 200px 130px at 55% 100%, #3d6b2a 0%, transparent 70%),
+        radial-gradient(ellipse 240px 150px at 70% 100%, #2f5a1f 0%, transparent 70%),
+        radial-gradient(ellipse 170px 110px at 85% 100%, #4a7f33 0%, transparent 70%),
+        radial-gradient(ellipse 210px 135px at 100% 100%, #3d6b2a 0%, transparent 70%),
+        /* Ground */
+        linear-gradient(180deg, #5a9e35 0%, #3d7a1e 40%, #866044 60%, #6b4c33 100%);
+      background-size: 100% 100%;
+    }
+
+    @keyframes panScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-25%); }
+    }
+
+    /* Clouds */
+    #panorama-clouds {
+      position: absolute;
+      top: 10%;
+      left: 0;
+      width: 400%;
+      height: 25%;
+      animation: cloudScroll 120s linear infinite;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.88);
+      border-radius: 2px;
+      image-rendering: pixelated;
+    }
+
+    @keyframes cloudScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-25%); }
+    }
+
+    /* Dark vignette overlay */
+    #panorama-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.5) 100%);
+    }
+
+    /* ══════════════════════════════════
+       LOADING SCREEN
+    ══════════════════════════════════ */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a1a;
+      transition: opacity 0.6s ease;
+    }
+
+    #loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-logo {
+      width: 80%;
+      max-width: 320px;
+      margin-bottom: 48px;
+    }
+
+    .loading-logo-text {
+      font-size: clamp(28px, 9vw, 48px);
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow:
+        3px 3px 0 #3f3f3f,
+        -1px -1px 0 #555;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .loading-logo-text span {
+      color: #80ff80;
+    }
+
+    .loading-edition {
+      font-size: clamp(10px, 3vw, 14px);
+      color: #aaa;
+      text-align: center;
+      margin-top: 8px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .loading-bar-wrap {
+      width: 80%;
+      max-width: 320px;
+      margin-bottom: 16px;
+    }
+
+    .loading-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--mc-bar-bg);
+      border: 2px solid #555;
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--mc-bar-fill);
+      transition: width 0.1s linear;
+      position: relative;
+    }
+
+    .loading-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
+      animation: shimmer 1s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .loading-status {
+      font-size: clamp(9px, 2.5vw, 12px);
+      color: #888;
+      text-align: center;
+      min-height: 18px;
+      letter-spacing: 1px;
+    }
+
+    .loading-mojang {
+      position: absolute;
+      bottom: 24px;
+      font-size: 10px;
+      color: #555;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    /* ══════════════════════════════════
+       MAIN MENU
+    ══════════════════════════════════ */
+    #main-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: max(10vw, 32px);
+    }
+
+    #main-menu.visible {
+      display: flex;
+    }
+
+    /* Title */
+    .menu-title-wrap {
+      margin-bottom: clamp(20px, 6vw, 40px);
+      text-align: center;
+      animation: titleBob 4s ease-in-out infinite;
+    }
+
+    @keyframes titleBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50%       { transform: translateY(-6px) rotate(-2deg); }
+    }
+
+    .menu-title {
+      font-size: clamp(36px, 11vw, 72px);
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 3px;
+      text-shadow:
+        4px 4px 0 #3f3f3f,
+        0 0 20px rgba(255,255,100,0.3);
+      line-height: 1;
+    }
+
+    .menu-title .green { color: #80ff80; }
+
+    .menu-edition {
+      font-size: clamp(9px, 2.8vw, 14px);
+      color: #ffff55;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #3f3f00;
+      margin-top: 6px;
+    }
+
+    .menu-splash {
+      font-size: clamp(10px, 3vw, 14px);
+      color: #ffff00;
+      text-shadow: 2px 2px 0 #3f3f00;
+      animation: splashPulse 1.5s ease-in-out infinite;
+      margin-top: 4px;
+      max-width: 85%;
+      text-align: center;
+    }
+
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50%       { transform: scale(1.08) rotate(-3deg); }
+    }
+
+    /* Buttons */
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 3vw, 16px);
+      width: 100%;
+      padding: 0 32px;
+    }
+
+    .mc-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 320px;
+      height: clamp(44px, 12vw, 56px);
+      background: var(--mc-btn);
+      border: none;
+      border-radius: 2px;
+      color: var(--mc-text);
+      font-family: 'Courier New', monospace;
+      font-size: clamp(14px, 4.5vw, 20px);
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0 var(--mc-shadow);
+      cursor: pointer;
+      position: relative;
+      outline: none;
+      -webkit-user-select: none;
+      user-select: none;
+      /* Minecraft button style: top-light, bottom-dark */
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.3),
+        inset 0 -3px 0 rgba(0,0,0,0.4),
+        0 4px 0 #2a2a2a;
+      transition: transform 0.07s, box-shadow 0.07s, background 0.07s;
+    }
+
+    .mc-btn:active,
+    .mc-btn.pressed {
+      background: var(--mc-btn-hi);
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.4),
+        inset 0 -1px 0 rgba(0,0,0,0.3),
+        0 2px 0 #2a2a2a;
+      transform: translateY(2px);
+    }
+
+    .mc-btn.btn-disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .mc-btn-row {
+      display: flex;
+      gap: clamp(8px, 3vw, 14px);
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .mc-btn-row .mc-btn {
+      flex: 1;
+      max-width: none;
+      font-size: clamp(12px, 3.8vw, 17px);
+    }
+
+    /* ══════════════════════════════════
+       LOG PANEL
+    ══════════════════════════════════ */
+    #log-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      z-index: 50;
+      width: 44px;
+      height: 44px;
+      background: rgba(0,0,0,0.7);
+      border: 2px solid #555;
+      border-radius: 4px;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    #log-toggle:active { background: rgba(0,100,0,0.5); }
+
+    #log-panel {
+      position: fixed;
+      bottom: 72px;
+      right: 8px;
+      z-index: 50;
+      width: calc(100vw - 16px);
+      max-width: 420px;
+      max-height: 220px;
+      background: rgba(0,0,0,0.88);
+      border: 1px solid #333;
+      border-radius: 4px;
+      overflow-y: auto;
+      padding: 10px;
+      display: none;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #0f0;
+      line-height: 1.6;
+    }
+
+    #log-panel.open { display: block; }
+
+    .log-line { margin-bottom: 2px; }
+    .log-line.warn  { color: #ffcc00; }
+    .log-line.error { color: #ff4444; }
+    .log-line.info  { color: #44aaff; }
+    .log-line.ok    { color: #55ff55; }
+
+    /* ══════════════════════════════════
+       TOAST / DIALOG
+    ══════════════════════════════════ */
+    #toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 200;
+      background: rgba(0,0,0,0.92);
+      border: 2px solid #555;
+      border-radius: 4px;
+      padding: 24px 32px;
+      text-align: center;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      font-size: clamp(13px, 4vw, 18px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      max-width: 85vw;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ PANORAMA ═══════════════ -->
+<div id="panorama">
+  <div id="panorama-sky"></div>
+  <div id="panorama-strip"></div>
+  <div id="panorama-clouds" id="clouds"></div>
+  <div id="panorama-vignette"></div>
+</div>
+
+<!-- ═══════════════ LOADING SCREEN ═══════════════ -->
+<div id="loading-screen">
+  <div class="loading-logo">
+    <div class="loading-logo-text">Mine<span>craft</span></div>
+    <div class="loading-edition">Browser Edition</div>
+  </div>
+
+  <div class="loading-bar-wrap">
+    <div class="loading-bar-bg">
+      <div class="loading-bar-fill" id="loading-bar"></div>
+    </div>
+  </div>
+  <div class="loading-status" id="loading-status">Initializing...</div>
+
+  <div class="loading-mojang">
+    Not affiliated with Mojang Studios or Microsoft
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN MENU ═══════════════ -->
+<div id="main-menu">
+  <div class="menu-title-wrap">
+    <div class="menu-title">Mine<span class="green">craft</span></div>
+    <div class="menu-edition">Browser Edition</div>
+    <div class="menu-splash" id="splash-text"></div>
+  </div>
+
+  <div class="menu-buttons">
+    <button class="mc-btn" id="btn-play" onclick="menuAction('play')">▶ Play</button>
+
+    <div class="mc-btn-row">
+      <button class="mc-btn" onclick="menuAction('settings')">⚙ Settings</button>
+      <button class="mc-btn" onclick="menuAction('multiplayer')">☁ Multiplayer</button>
+    </div>
+
+    <button class="mc-btn" onclick="menuAction('exit')" style="max-width:320px;width:100%;">✕ Exit</button>
+  </div>
+</div>
+
+<!-- ═══════════════ LOG PANEL ═══════════════ -->
+<button id="log-toggle" onclick="toggleLog()" title="Toggle Log">&gt;_</button>
+<div id="log-panel"></div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div id="toast" id="toast"></div>
+
+<script>
+  /* ═══════════════════════════════════════
+     LOG SYSTEM
+  ═══════════════════════════════════════ */
+  const logLines = [];
+  const logPanel = document.getElementById('log-panel');
+
+  function log(msg, type = 'ok') {
+    const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const entry = { time, msg, type };
+    logLines.push(entry);
+
+    const div = document.createElement('div');
+    div.className = 'log-line ' + type;
+    div.textContent = `[${time}] ${msg}`;
+    logPanel.appendChild(div);
+    logPanel.scrollTop = logPanel.scrollHeight;
+
+    console.log(`[${type.toUpperCase()}] ${msg}`);
+  }
+
+  function toggleLog() {
+    logPanel.classList.toggle('open');
+  }
+
+  /* ═══════════════════════════════════════
+     CLOUDS GENERATOR
+  ═══════════════════════════════════════ */
+  function generateClouds() {
+    const container = document.getElementById('panorama-clouds');
+    const cloudData = [
+      { left: '5%',  top: '10%', w: 120, h: 28 },
+      { left: '20%', top: '5%',  w: 180, h: 36 },
+      { left: '38%', top: '15%', w: 100, h: 24 },
+      { left: '55%', top: '8%',  w: 160, h: 32 },
+      { left: '72%', top: '12%', w: 140, h: 28 },
+      { left: '88%', top: '6%',  w: 200, h: 40 },
+      { left: '110%',top: '10%', w: 120, h: 28 },
+      { left: '125%',top: '5%',  w: 160, h: 32 },
+      { left: '145%',top: '14%', w: 140, h: 28 },
+      { left: '165%',top: '8%',  w: 180, h: 36 },
+      { left: '185%',top: '11%', w: 110, h: 26 },
+    ];
+
+    cloudData.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'cloud';
+      el.style.cssText = `left:${c.left};top:${c.top};width:${c.w}px;height:${c.h}px;`;
+      container.appendChild(el);
+    });
+    log('Cloud layer generated', 'info');
+  }
+
+  /* ═══════════════════════════════════════
+     SPLASH TEXTS
+  ═══════════════════════════════════════ */
+  const splashes = [
+    'Now in your browser!',
+    'No Java required!',
+    'Touch-friendly!',
+    'Mobile optimized!',
+    'Fan-made edition!',
+    '100% JavaScript!',
+    'Runs on Android!',
+    'Open source!',
+    'Work in progress...',
+    'Loading chunks...',
+    'Grass blocks included!',
+  ];
+
+  /* ═══════════════════════════════════════
+     LOADING SEQUENCE
+  ═══════════════════════════════════════ */
+  const loadingBar    = document.getElementById('loading-bar');
+  const loadingStatus = document.getElementById('loading-status');
+  const loadingScreen = document.getElementById('loading-screen');
+  const mainMenu      = document.getElementById('main-menu');
+
+  const loadSteps = [
+    { pct: 8,  msg: 'Initializing engine...',      type: 'info' },
+    { pct: 18, msg: 'Loading assets...',            type: 'info' },
+    { pct: 30, msg: 'Generating world seed...',     type: 'ok'   },
+    { pct: 42, msg: 'Building terrain...',          type: 'ok'   },
+    { pct: 54, msg: 'Placing structures...',        type: 'ok'   },
+    { pct: 65, msg: 'Spawning entities...',         type: 'ok'   },
+    { pct: 75, msg: 'Lighting world...',            type: 'info' },
+    { pct: 84, msg: 'Applying textures...',         type: 'ok'   },
+    { pct: 93, msg: 'Preparing menu...',            type: 'ok'   },
+    { pct: 100, msg: 'Done!',                       type: 'ok'   },
+  ];
+
+  async function runLoadingSequence() {
+    log('Minecraft Browser Edition starting...', 'info');
+    log('Platform: ' + navigator.userAgent.includes('Android') ? 'Android' : navigator.platform, 'info');
+    generateClouds();
+
+    for (const step of loadSteps) {
+      await delay(rand(180, 380));
+      setBar(step.pct, step.msg);
+      log(step.msg, step.type);
+    }
+
+    await delay(600);
+    showMainMenu();
+  }
+
+  function setBar(pct, msg) {
+    loadingBar.style.width = pct + '%';
+    loadingStatus.textContent = msg;
+  }
+
+  function showMainMenu() {
+    loadingScreen.classList.add('fade-out');
+    setTimeout(() => {
+      loadingScreen.style.display = 'none';
+      mainMenu.classList.add('visible');
+      // Pick splash
+      const splash = splashes[Math.floor(Math.random() * splashes.length)];
+      document.getElementById('splash-text').textContent = splash;
+      log('Main menu displayed. Splash: "' + splash + '"', 'ok');
+    }, 650);
+  }
+
+  /* ═══════════════════════════════════════
+     MENU ACTIONS
+  ═══════════════════════════════════════ */
+  function menuAction(action) {
+    log('Button pressed: ' + action, 'info');
+
+    if (action === 'play') {
+      showToast('⚒ Coming soon!\nWorld loading not yet implemented.', 2500);
+      log('Play → not yet implemented', 'warn');
+    }
+    else if (action === 'settings') {
+      showToast('⚙ Settings\nComing in next update!', 2000);
+      log('Settings → not yet implemented', 'warn');
+    }
+    else if (action === 'multiplayer') {
+      showToast('☁ Multiplayer\nNot available yet.', 2000);
+      log('Multiplayer → stub only', 'warn');
+    }
+    else if (action === 'exit') {
+      log('Exit requested', 'warn');
+      showToast('Close this tab to exit.', 2000);
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     TOAST
+  ═══════════════════════════════════════ */
+  let toastTimer = null;
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg, duration = 2000) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+  }
+
+  // Tap outside toast to dismiss
+  toastEl.addEventListener('click', () => toastEl.classList.remove('show'));
+
+  /* ═══════════════════════════════════════
+     UTILS
+  ═══════════════════════════════════════ */
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  /* ═══════════════════════════════════════
+     BOOT
+  ═══════════════════════════════════════ */
+  window.addEventListener('DOMContentLoaded', () => {
+    log('DOM ready', 'info');
+    runLoadingSequence();
+  });
+</script>
+</body>
+</html>
